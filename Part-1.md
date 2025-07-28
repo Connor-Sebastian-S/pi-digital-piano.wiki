@@ -4,9 +4,9 @@ Welcome to the first page of the Raspberry Pi Digital Piano rebuild wiki. Here 
 
 ---
 
-## 📖 Overview
+## Overview
 
-When my digital piano went dark—its factory circuit boards dead—I embarked on a teardown to discover what really went wrong. This page documents:
+When my digital piano went dark — its factory circuit boards dead — I embarked on a teardown to discover what really went wrong. This page documents:
 
 1. The disassembly process  
 2. How I mapped wires and signals  
@@ -16,7 +16,7 @@ When my digital piano went dark—its factory circuit boards dead—I embarked o
 
 ---
 
-## 🛠 Disassembly and Testing
+## Disassembly and Testing
 
 1. **Preparation**  
    - Cleared a bench with good lighting  
@@ -41,7 +41,7 @@ When my digital piano went dark—its factory circuit boards dead—I embarked o
 
 ---
 
-## 🔍 Investigation & Fault Isolation
+## Investigation & Fault Isolation
 
 - **Voltage & Continuity Checks**  
   - Measured +5 V, +3.3 V and GND rails on both boards  
@@ -57,7 +57,7 @@ When my digital piano went dark—its factory circuit boards dead—I embarked o
 
 ---
 
-## 💡 Decision Point
+## Decision Point
 
 - **OEM Replacement**  
   - Quotation: ~£400 for a factory sound board  
@@ -71,7 +71,7 @@ When my digital piano went dark—its factory circuit boards dead—I embarked o
 
 ---
 
-## 🚀 Next Steps
+## Next Steps
 
 1. **Key Matrix Scanning**  
    - Map each key row/column to Raspberry Pi GPIO pins  
