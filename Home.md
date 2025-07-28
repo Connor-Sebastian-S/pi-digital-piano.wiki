@@ -1,31 +1,88 @@
-```markdown
-## Chapter 1: Peering Inside a Silent Piano
+# Chapter 1: Peering Inside a Silent Piano
 
-When my digital piano went dark — its circuit boards lifeless and unresponsive — I knew the only way forward was to look under the hood. What started as a simple “let’s see why it won’t turn on” soon turned into a full-blown teardown, multimeter in hand.
+Welcome to the first page of the Raspberry Pi Digital Piano rebuild wiki. Here you’ll find a step‑by‑step account of how I stripped down a defunct digital piano, mapped its wiring, and decided to re‑architect it around a Raspberry Pi “brain”. All spelling uses UK conventions.
 
-### Disassembly Day  
-I set up my workspace with a clean bench, screwdrivers at the ready, and a fresh notebook. Step by step, I removed:
+---
 
-- **Outer Panels and Faceplate**  
-- **Control Knobs & Power Switch**  
-- **MIDI, USB, and Power Ports**  
-- **Bass and Treble Keyboard Cables**  
-- **Pedal Connectors (Sustain, Soft, Sostenuto)**  
-- **Four Speaker Leads** (two 6 Ω, two 8 Ω—likely two woofers and two tweeters)  
+## 📖 Overview
 
-By the time the last screw came out, I was staring at two crowded circuit boards: the **Interface Board** (the piano’s nerve centre) and the **Sound Board** (where all the audio magic — or failure — happened).
+When my digital piano went dark—its factory circuit boards dead—I embarked on a teardown to discover what really went wrong. This page documents:
 
-### Mapping the Maze  
-With ribbons and headers exposed, I grabbed my multimeter to chart the flow of power and signals:
+1. The disassembly process  
+2. How I mapped wires and signals  
+3. Fault isolation and key findings  
+4. The decision to scrap the OEM boards  
+5. A glimpse at next steps
 
-- **Voltage Rails**: Checked +5 V, +3.3 V, GND across both boards.  
-- **Continuity Tests**: Ensured no shorts or breaks on every ribbon cable.  
-- **Signal Tracing**: Labelled each connector — USB, MIDI, keyboard lines, pedals, speakers.
+---
 
-Every beep of the meter told a story. Nothing seemed out of place…until I unplugged the ribbon from the interface board to the sound board. Suddenly, the piano sprang to life—no audio, but the LEDs flickered, and the display lit up.
+## 🛠 Disassembly and Testing
 
-### A Fork in the Road  
-I sourced an OEM replacement sound board — price tag: almost £400. But why replace one proprietary board with another when this project’s whole point is to rewrite the story? I decided to strip everything out, keep only the chassis, keyboard mechanics, pedals, and speakers, and build a new “brain” around a Raspberry Pi.
+1. **Preparation**  
+   - Cleared a bench with good lighting  
+   - Collected tools: screwdrivers, multimeter, notebook  
 
-Disassembly complete, lab notes full of sketches and voltage readings — I’m ready to jump into the Raspberry Pi side of things.
-```
+2. **Panel Removal**  
+   - Detached all outer panels and the faceplate  
+   - Removed control knobs, power switch, MIDI, USB and power ports  
+
+3. **Keyboard & Pedal Access**  
+   - Unplugged “Bass” and “Treble” keybed cables  
+   - Disconnected pedal harness (sustain, soft, sostenuto)  
+
+4. **Speaker Leads**  
+   - Exposed four speaker wires:  
+     - Two at 6 Ω (woofers)  
+     - Two at 8 Ω (tweeters)  
+
+5. **Circuit Boards Identified**  
+   - **Interface Board**: handles inputs, key matrix, pedals, power, MIDI/USB  
+   - **Sound Board**: processes audio and drives the speakers  
+
+---
+
+## 🔍 Investigation & Fault Isolation
+
+- **Voltage & Continuity Checks**  
+  - Measured +5 V, +3.3 V and GND rails on both boards  
+  - Ran continuity tests on every ribbon and header  
+
+- **Signal Tracing**  
+  - Labelled each harness in my notebook and wiring diagram  
+  - Tracked which lines originate from the interface board versus the sound board  
+
+- **Key Discovery**  
+  - With both boards connected, piano remained silent  
+  - Unplugging the ribbon from interface→sound board caused system to boot (LED/display active, but no sound)  
+
+---
+
+## 💡 Decision Point
+
+- **OEM Replacement**  
+  - Quotation: ~£400 for a factory sound board  
+- **DIY Rebuild**  
+  - Decided to leverage this teardown as the foundation for a full redesign  
+  - Retained only:  
+    - Keyboard mechanism  
+    - Pedals  
+    - Speaker drivers  
+    - Chassis  
+
+---
+
+## 🚀 Next Steps
+
+1. **Key Matrix Scanning**  
+   - Map each key row/column to Raspberry Pi GPIO pins  
+2. **Custom MIDI Interface**  
+   - Implement USB‑MIDI bridge in Python (e.g. `python-rtmidi`)  
+3. **Audio Engine Integration**  
+   - Experiment with FluidSynth + SF2 sample libraries  
+4. **Amplifier Stage Design**  
+   - Low‑latency amp circuit for original speakers  
+5. **Prototype Build**  
+   - Assemble Pi, wiring harness, amplifier and test basic functionality  
+
+---
+
