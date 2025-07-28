@@ -1,4 +1,4 @@
-# Part2: Understanding the Keyboard Matrix
+# Part 2: Understanding the Keyboard Matrix
 
 The keyboard is the heart of the digital piano, and getting to grips with how it works electrically is essential for rebuilding the system from scratch. In this part, I document my research into the keyboard’s wiring, matrix layout, and how velocity-sensitive switches are arranged.
 
