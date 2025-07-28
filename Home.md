@@ -1,6 +1,6 @@
 # Chapter 1: Peering Inside a Silent Piano
 
-Welcome to the first page of the Raspberry Pi Digital Piano rebuild wiki. Here you’ll find a step‑by‑step account of how I stripped down a defunct digital piano, mapped its wiring, and decided to re‑architect it around a Raspberry Pi “brain”. All spelling uses UK conventions.
+Welcome to the first page of the Raspberry Pi Digital Piano rebuild wiki. Here you’ll find a step‑by‑step account of how I stripped down a defunct digital piano, mapped its wiring, and decided to re‑architect it around a Raspberry Pi “brain”. 
 
 ---
 
