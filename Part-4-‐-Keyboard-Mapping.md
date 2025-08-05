@@ -24,121 +24,128 @@ This gives us the ability to detect the moment a key is first pressed (Make cont
 We defined each set of pins in the code:
 
 ```cpp
-const int ROW_PINS[] = {15, 16, 17, 18, 8, 3, 46, 9};  // T0–T7
+// SLAVE ESP32 - Treble Section Only
+// Handles: Treble keys (48 keys)
+// Outputs standardized JSON for Raspberry Pi monitoring
 
-const int MK_PINS[]  = {
-  10, 11, 12, 13, 14,   // MK0–MK4
-  1, 2, 42, 41, 39,     // MK5–MK9
-  40                   // MK10
-};
+#include <Wire.h>
+#include <ArduinoJson.h>
 
-const int BR_PINS[]  = {
-  38, 37, 36, 35, 45,   // BR0–BR4
-  48, 47, 4, 5, 6,      // BR5–BR9
-  7                    // BR10
-};
-```
+// TREBLE SECTION - New pins for treble T0-T7 + existing MK5-MK10, BR5-BR10
+const uint8_t strobePins[8] = {4, 5, 6, 7, 15, 16, 17, 18}; // T0-T7 for TREBLE
+const uint8_t makePins[6] = {8, 9, 10, 11, 12, 13}; // MK5-MK10 (treble, 6 pins)
+const uint8_t breakPins[6] = {36, 37, 38, 39, 40, 41}; // BR5-BR10 (treble, 6 pins)
 
-Rows are set as outputs, and each is set LOW one at a time during scanning.
+// Treble key states (8 strobes × 6 makes = 48 keys)
+bool trebleMakeStates[8][6] = {false};
+bool trebleBreakStates[8][6] = {false};
+bool lastTrebleMakeStates[8][6] = {false};
+bool lastTrebleBreakStates[8][6] = {false};
 
-MK and BR columns are set as inputs with pull-ups, and we read them to detect which keys are active.
-
-## Scanning Logic
-The firmware cycles through all 8 rows. For each row:
-
-- That row is driven LOW (others are HIGH).
-
-- The firmware checks all MK lines for a LOW signal (indicating a key has been pressed on that row).
-
-- If a MK press is detected, it checks all BR lines for a corresponding LOW (if the Break contact has also engaged).
-
-- It logs the detected MK and BR pair for that row.
-
-- It waits until the MK line returns HIGH (key release) before continuing.
-
-```cpp
-#include <Arduino.h>
-
-const int ROW_PINS[] = {15, 16, 17, 18, 8, 3, 46, 9};  // T0–T7
-const int NUM_ROWS = 8;
-
-const int MK_PINS[] = {
-  10, 11, 12, 13, 14,   // MK0–MK4
-  1, 2, 42, 41, 39,     // MK5–MK9
-  40                   // MK10
-};
-
-const int BR_PINS[] = {
-  38, 37, 36, 35, 45,   // BR0–BR4
-  48, 47, 4, 5, 6,      // BR5–BR9
-  7                    // BR10
-};
-
-const int NUM_MK = sizeof(MK_PINS) / sizeof(int);
-const int NUM_BR = sizeof(BR_PINS) / sizeof(int);
-
-bool last_state[NUM_MK][NUM_ROWS] = {false};
+// Device identifier
+const char* DEVICE_ID = "SLAVE_TREBLE";
 
 void setup() {
   Serial.begin(115200);
+  delay(2000);
+  
+  // Send initialization message
+  sendStatusMessage("INIT", "Slave ESP32 - Treble section initialized");
 
-  for (int i = 0; i < NUM_ROWS; i++) {
-    pinMode(ROW_PINS[i], OUTPUT);
-    digitalWrite(ROW_PINS[i], HIGH);
+  // Initialize treble pins
+  for (int i = 0; i < 8; i++) {
+    pinMode(strobePins[i], INPUT_PULLUP);
+    delay(50);
   }
-
-  for (int i = 0; i < NUM_MK; i++) {
-    pinMode(MK_PINS[i], INPUT_PULLUP);
+  
+  for (int i = 0; i < 6; i++) {
+    pinMode(makePins[i], INPUT_PULLDOWN);
+    pinMode(breakPins[i], INPUT_PULLDOWN);
+    delay(50);
   }
-
-  for (int i = 0; i < NUM_BR; i++) {
-    pinMode(BR_PINS[i], INPUT_PULLUP);
-  }
-
-  Serial.println("🎹 Key Matrix Logger Ready");
-  Serial.println("Press keys in order (A0 to C8). Each press will log MK+BR+row.");
+  
+  sendStatusMessage("READY", "Treble section (48 keys) ready");
 }
 
 void loop() {
-  for (int row = 0; row < NUM_ROWS; row++) {
-    for (int i = 0; i < NUM_ROWS; i++) {
-      digitalWrite(ROW_PINS[i], (i == row) ? LOW : HIGH);
-    }
+  scanTrebleKeys();
+  delay(5); // Faster scanning for responsiveness
+}
 
-    delayMicroseconds(10);  // Allow line to settle
-
-    for (int mk = 0; mk < NUM_MK; mk++) {
-      bool mk_pressed = (digitalRead(MK_PINS[mk]) == LOW);
-
-      if (mk_pressed && !last_state[mk][row]) {
-        int br_match = -1;
-        for (int br = 0; br < NUM_BR; br++) {
-          if (digitalRead(BR_PINS[br]) == LOW) {
-            br_match = br;
-            break;
-          }
-        }
-
-        Serial.print("KEY DETECTED: ");
-        Serial.print("Row="); Serial.print(row);
-        Serial.print(", MK="); Serial.print(mk);
-        if (br_match >= 0) {
-          Serial.print(", BR="); Serial.print(br_match);
-        } else {
-          Serial.print(", BR=none");
-        }
-        Serial.println();
-
-        while (digitalRead(MK_PINS[mk]) == LOW) {
-          delay(10);
-        }
+void scanTrebleKeys() {
+  for (int strobe = 0; strobe < 8; strobe++) {
+    // Activate strobe
+    pinMode(strobePins[strobe], OUTPUT);
+    digitalWrite(strobePins[strobe], HIGH);
+    delayMicroseconds(200);
+    
+    // Read treble contacts (6 make/break pairs for treble)
+    for (int make = 0; make < 6; make++) {
+      bool makePressed = (digitalRead(makePins[make]) == HIGH);
+      bool breakPressed = (digitalRead(breakPins[make]) == HIGH);
+      
+      // Detect treble make changes
+      if (makePressed && !lastTrebleMakeStates[strobe][make]) {
+        int keyNumber = 40 + make * 8 + strobe; // 40-87 for treble
+        sendKeyEvent(keyNumber, "make", "press", strobe, make);
       }
-
-      last_state[mk][row] = mk_pressed;
+      else if (!makePressed && lastTrebleMakeStates[strobe][make]) {
+        int keyNumber = 40 + make * 8 + strobe;
+        sendKeyEvent(keyNumber, "make", "release", strobe, make);
+      }
+      
+      // Detect treble break changes
+      if (breakPressed && !lastTrebleBreakStates[strobe][make]) {
+        int keyNumber = 40 + make * 8 + strobe;
+        sendKeyEvent(keyNumber, "break", "press", strobe, make);
+      }
+      else if (!breakPressed && lastTrebleBreakStates[strobe][make]) {
+        int keyNumber = 40 + make * 8 + strobe;
+        sendKeyEvent(keyNumber, "break", "release", strobe, make);
+      }
+      
+      lastTrebleMakeStates[strobe][make] = makePressed;
+      lastTrebleBreakStates[strobe][make] = breakPressed;
+      trebleMakeStates[strobe][make] = makePressed;
+      trebleBreakStates[strobe][make] = breakPressed;
     }
+    
+    // Deactivate strobe
+    pinMode(strobePins[strobe], INPUT_PULLUP);
+    delayMicroseconds(150);
   }
+}
 
-  delay(1);
+void sendKeyEvent(int keyNumber, const char* contactType, const char* action, int strobe, int make) {
+  StaticJsonDocument<200> doc;
+  
+  doc["device"] = DEVICE_ID;
+  doc["type"] = "key";
+  doc["timestamp"] = millis();
+  doc["key_number"] = keyNumber;
+  doc["section"] = "treble";
+  doc["contact"] = contactType;
+  doc["action"] = action;
+  doc["strobe"] = strobe;
+  doc["make"] = make;
+  
+  String output;
+  serializeJson(doc, output);
+  Serial.println(output);
+}
+
+void sendStatusMessage(const char* status, const char* message) {
+  StaticJsonDocument<200> doc;
+  
+  doc["device"] = DEVICE_ID;
+  doc["type"] = "status";
+  doc["timestamp"] = millis();
+  doc["status"] = status;
+  doc["message"] = message;
+  
+  String output;
+  serializeJson(doc, output);
+  Serial.println(output);
 }
 ```
 
